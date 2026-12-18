@@ -19,7 +19,8 @@ import dev.shivathapaa.logger.api.StructuredLogger
  *   configured sinks. It is read on every call, so a logger obtained before
  *   [dev.shivathapaa.logger.api.LoggerFactory.install] follows the configuration installed later.
  * @property boundContext Context carried by this logger instance and merged into every
- *   event it emits, on top of the ambient context. Empty unless [withContext] was used.
+ *   event it emits, on top of the ambient context. Empty unless
+ *   [Logger.withContext][dev.shivathapaa.logger.api.Logger.withContext] was used.
  */
 internal class DefaultLogger(
     private val name: String,

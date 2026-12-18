@@ -7,7 +7,7 @@ import dev.shivathapaa.logger.core.LogContextHolder.withContext
  * Holds and propagates the active [LogContext] for the current execution scope.
  *
  * This object is implemented per-platform to use the most appropriate
- * scoping mechanism (e.g. [ThreadLocal] on JVM/Android, a thread-local
+ * scoping mechanism (e.g. a `ThreadLocal` on JVM/Android, a thread-local
  * stack on Apple targets).
  *
  * Contexts are scoped: the previous context is always restored after
@@ -59,11 +59,9 @@ expect object LogContextHolder {
      * interleave on the same dispatcher can also observe each other's context.
      *
      * For correct context propagation across suspension points and thread hops,
-     * prefer [withLogContext][dev.shivathapaa.logger.coroutines.withLogContext]
-     * from the `logger-coroutines` module, which uses
-     * [LogContextElement][dev.shivathapaa.logger.coroutines.LogContextElement]
-     * (a `ThreadContextElement` on JVM/Android) to install and restore the context
-     * automatically on every thread the coroutine resumes on.
+     * prefer `withLogContext` from the `logger-coroutines` module, which uses
+     * `LogContextElement` (a `ThreadContextElement` on JVM/Android) to install and restore
+     * the context automatically on every thread the coroutine resumes on.
      *
      * This function is safe to use only when:
      * - The coroutine always resumes on the same thread (e.g. `Dispatchers.Main`), **and**
@@ -74,8 +72,8 @@ expect object LogContextHolder {
      * mechanism that cannot be wrong:
      * - [Logger.withContext][dev.shivathapaa.logger.api.Logger.withContext] binds the context
      *   to the logger object; correct on every platform and dispatcher.
-     * - [withLogContext][dev.shivathapaa.logger.coroutines.withLogContext] carries it in the
-     *   coroutine context, and on JVM/Android additionally keeps this holder in sync.
+     * - `withLogContext` from `logger-coroutines` carries it in the coroutine context, and on
+     *   JVM/Android additionally keeps this holder in sync.
      *
      * @param ctx The context to merge into the current context for the
      *   duration of [block].
@@ -99,8 +97,7 @@ expect object LogContextHolder {
      * to removing it from the current scope).
      *
      * **This is an internal API** used exclusively by the `logger-coroutines` module, and
-     * only on **JVM/Android**, where it is called by
-     * [LogContextElement][dev.shivathapaa.logger.coroutines.LogContextElement]'s
+     * only on **JVM/Android**, where it is called by `LogContextElement`'s
      * `ThreadContextElement.updateThreadContext` and `restoreThreadContext` hooks, which the
      * coroutine dispatcher invokes automatically on each thread switch.
      *
@@ -108,8 +105,8 @@ expect object LogContextHolder {
      * holder in sync with coroutine resumption. `withLogContext` deliberately does **not**
      * write here on those targets: doing so handed one coroutine another coroutine's context.
      *
-     * Do not call this from application code. Use [withContext] or
-     * [withLogContext][dev.shivathapaa.logger.coroutines.withLogContext] instead.
+     * Do not call this from application code. Use [withContext] or `withLogContext` from
+     * `logger-coroutines` instead.
      */
     @InternalLoggerApi
     fun setContext(ctx: LogContext)

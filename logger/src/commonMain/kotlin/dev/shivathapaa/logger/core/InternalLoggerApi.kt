@@ -9,7 +9,7 @@ package dev.shivathapaa.logger.core
  * and the platform-specific context storage in `logger`. Application code should use
  * [Logger.withContext][dev.shivathapaa.logger.api.Logger.withContext],
  * [LogContextHolder.withContext][dev.shivathapaa.logger.core.LogContextHolder.withContext],
- * or [withLogContext][dev.shivathapaa.logger.coroutines.withLogContext] instead.
+ * or `withLogContext` from `logger-coroutines` instead.
  *
  * These APIs may change incompatibly or be removed in future releases without notice.
  */
