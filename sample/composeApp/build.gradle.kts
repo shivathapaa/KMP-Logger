@@ -11,13 +11,19 @@ plugins {
 kotlin {
     jvm()
 
+    // The sample has no tests. Its browser test tasks would still default to Karma, whose npm
+    // dependency tree would then land in the yarn lock, so switch them off.
     js {
-        browser()
+        browser {
+            testTask { enabled = false }
+        }
         binaries.executable()
     }
 
     wasmJs {
-        browser()
+        browser {
+            testTask { enabled = false }
+        }
         binaries.executable()
     }
     listOf(

@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalJsTestDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -47,10 +48,11 @@ kotlin {
 
     js {
         browser {
-            testTask {
-                useKarma {
-                    useChromeHeadless()
-                }
+            // Kotlin 2.5 deprecates Karma. Its Playwright runner replaces it and keeps Karma's npm
+            // dependency tree, which carries advisories with no compatible fix, out of the yarn lock.
+            @OptIn(ExperimentalJsTestDsl::class)
+            test {
+                chromium()
             }
         }
         nodejs {
@@ -67,10 +69,9 @@ kotlin {
 
     wasmJs {
         browser {
-            testTask {
-                useKarma {
-                    useChromeHeadless()
-                }
+            @OptIn(ExperimentalJsTestDsl::class)
+            test {
+                chromium()
             }
         }
         nodejs {
