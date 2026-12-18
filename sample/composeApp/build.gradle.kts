@@ -33,6 +33,8 @@ kotlin {
         it.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+            // Kotlin/Native cannot infer a bundle ID for this framework and warns unless one is set.
+            binaryOption("bundleId", "sample.app.ComposeApp")
         }
     }
 

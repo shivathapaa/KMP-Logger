@@ -10,6 +10,12 @@ private val Project.libs
     get(): VersionCatalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 kotlin {
+    // PlatformLogger, LogContextHolder and LogContextElement are expect/actual classes on purpose.
+    // Opting in to that Beta feature stops the compiler warning on each declaration.
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     sourceSets {
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -74,13 +80,8 @@ kotlin {
                 chromium()
             }
         }
-        nodejs {
-            testTask {
-                useMocha {
-                    timeout = "60s"
-                }
-            }
-        }
+        // Wasm Node tests use KGP's own runner, which ignores (and warns about) Mocha settings.
+        nodejs()
         binaries.executable()
         binaries.library()
     }
