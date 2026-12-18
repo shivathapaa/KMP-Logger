@@ -24,3 +24,12 @@ dependencies {
 extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension> {
     moduleName.set("KMP Logger")
 }
+
+// The Kotlin/JS test tooling pins mocha 11.8.0, which asks for `serialize-javascript ^6.0.2`. The fixes
+// for GHSA-5c6j-r48x-rmvq (RCE) and two lesser advisories only exist in 7.x, so force that line. Mocha
+// loads the package only in parallel mode, which the Kotlin test runner never enables. This resolution
+// becomes redundant once KGP moves to mocha 12, which depends on 7.x itself.
+plugins.withType<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension>()
+        .resolution("serialize-javascript", "^7.1.3")
+}
