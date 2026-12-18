@@ -150,9 +150,10 @@ internal fun exceptions() {
         Log.e("Caught exception", throwable = e)
     }
 
-    // Exception with custom tag
+    // Exception with custom tag. Integer division by zero does not throw on Kotlin/JS, so the
+    // error is raised explicitly to behave the same on every platform.
     try {
-        val result = 10 / 0
+        throw ArithmeticException("Division by zero")
     } catch (e: ArithmeticException) {
         Log.e("Math error", tag = "Calculator", throwable = e)
     }

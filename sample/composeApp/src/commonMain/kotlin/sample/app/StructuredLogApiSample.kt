@@ -236,9 +236,10 @@ fun logWithExceptions() {
         logger.error(throwable = e) { "Caught exception" }
     }
 
-    // Exception with attributes
+    // Exception with attributes. Integer division by zero does not throw on Kotlin/JS, so the
+    // error is raised explicitly to behave the same on every platform.
     try {
-        val result = 10 / 0
+        throw ArithmeticException("Division by zero")
     } catch (e: ArithmeticException) {
         logger.error(
             throwable = e,
