@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://central.sonatype.com/artifact/io.github.shivathapaa/logger"><img src="https://img.shields.io/maven-central/v/io.github.shivathapaa/logger?label=Maven%20Central&color=blue" alt="Maven Central"/></a>
-  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.4+-7F52FF.svg?logo=kotlin&logoColor=white" alt="Kotlin"/></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.5+-7F52FF.svg?logo=kotlin&logoColor=white" alt="Kotlin"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"/></a>
   <a href="https://github.com/shivathapaa/KMP-Logger/actions/workflows/ci.yml"><img src="https://github.com/shivathapaa/KMP-Logger/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <a href="https://shivathapaa.github.io/KMP-Logger/"><img src="https://img.shields.io/badge/Live%20demo-%E2%86%92-1f6feb?labelColor=E8EEF6" alt="Live demo"/></a>
@@ -78,7 +78,7 @@ JVM, JS (Node.js & Browser), Wasm/JS, Linux, and MinGW.
 ```kotlin
 // build.gradle.kts (commonMain)
 commonMain.dependencies {
-    implementation("io.github.shivathapaa:logger:2.1.0")
+    implementation("io.github.shivathapaa:logger:2.2.0")
 }
 ```
 
@@ -90,8 +90,8 @@ and thread switches (e.g. `Dispatchers.IO` or `Dispatchers.Default` on JVM/Andro
 ```kotlin
 // build.gradle.kts (commonMain)
 commonMain.dependencies {
-    implementation("io.github.shivathapaa:logger:2.1.0")
-    implementation("io.github.shivathapaa:logger-coroutines:2.1.0")
+    implementation("io.github.shivathapaa:logger:2.2.0")
+    implementation("io.github.shivathapaa:logger-coroutines:2.2.0")
 }
 ```
 
@@ -100,7 +100,7 @@ For Android-only apps, platform-specific artifacts are also available:
 ```kotlin
 // build.gradle.kts (androidMain)
 androidMain.dependencies {
-    implementation("io.github.shivathapaa:logger-android:2.1.0")
+    implementation("io.github.shivathapaa:logger-android:2.2.0")
 }
 ```
 

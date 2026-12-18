@@ -1,5 +1,4 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -17,7 +16,6 @@ kotlin {
         binaries.executable()
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         binaries.executable()
@@ -42,13 +40,14 @@ kotlin {
             implementation(project(":logger-coroutines"))
 //            implementation(libs.logger)
         }
-        jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
 
         android {
             namespace = "sample.app.compose"
-            compileSdk = libs.versions.android.compileSdk.get().toInt()
+            compileSdk {
+                version = release(libs.versions.android.compileSdk.get().toInt()) {
+                    minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+                }
+            }
             minSdk = libs.versions.android.minSdk.get().toInt()
 
             compilerOptions {
