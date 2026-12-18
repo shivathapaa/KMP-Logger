@@ -261,18 +261,21 @@ fun logContextElementOnScope() {
     scope.launch {
         val logger = LoggerFactory.get("ScopeCtxDemo")
 
-        logger.info { "Coroutine 1: inherits service=payment-api, version=v2 from scope" }
+        logger.withActiveLogContext()
+            .info { "Coroutine 1: inherits service=payment-api, version=v2 from scope" }
 
         withLogContext(LogContext(mapOf("orderId" to "ORD-123"))) {
             // Merges scope context with local context
-            logger.info { "With extra orderId: service=payment-api, version=v2, orderId=ORD-123" }
+            logger.withActiveLogContext()
+                .info { "With extra orderId: service=payment-api, version=v2, orderId=ORD-123" }
         }
     }
 
     scope.launch {
         delay(10)
         val logger = LoggerFactory.get("ScopeCtxDemo2")
-        logger.info { "Coroutine 2: also inherits service=payment-api, version=v2 from scope" }
+        logger.withActiveLogContext()
+            .info { "Coroutine 2: also inherits service=payment-api, version=v2 from scope" }
     }
 
     println("** LogContextElement on scope: all child coroutines inherit the context")
@@ -292,18 +295,20 @@ fun concurrentCoroutineIsolation() {
 
         val job1 = launch {
             withLogContext(LogContext(mapOf("coroutine" to "A", "userId" to 1))) {
+                val log = logger.withActiveLogContext()
                 repeat(3) { i ->
                     delay(20)
-                    logger.info { "Coroutine A step $i - userId=1" }
+                    log.info { "Coroutine A step $i - userId=1" }
                 }
             }
         }
 
         val job2 = launch {
             withLogContext(LogContext(mapOf("coroutine" to "B", "userId" to 2))) {
+                val log = logger.withActiveLogContext()
                 repeat(3) { i ->
                     delay(15)
-                    logger.info { "Coroutine B step $i - userId=2" }
+                    log.info { "Coroutine B step $i - userId=2" }
                 }
             }
         }
@@ -331,21 +336,23 @@ fun requestPipelineSimulation() {
 
         withLogContext(baseCtx) {
             val logger = LoggerFactory.get("RequestPipeline")
-            logger.info { "Incoming request" }
+            logger.withActiveLogContext().info { "Incoming request" }
 
             // Auth phase
             withLogContext(LogContext(mapOf("phase" to "auth"))) {
-                logger.debug { "Checking token" }
+                val log = logger.withActiveLogContext()
+                log.debug { "Checking token" }
                 delay(20)
-                logger.info { "Token valid" }
+                log.info { "Token valid" }
             }
 
             // Data fetch phase
             withLogContext(LogContext(mapOf("phase" to "fetch"))) {
-                logger.debug { "Querying database" }
+                val log = logger.withActiveLogContext()
+                log.debug { "Querying database" }
                 withContext(Dispatchers.Default) {
                     delay(40)
-                    logger.debug(
+                    log.debug(
                         attrs = { attr("rows", 5) }
                     ) { "Query complete" }
                 }
@@ -353,9 +360,10 @@ fun requestPipelineSimulation() {
 
             // Response phase
             withLogContext(LogContext(mapOf("phase" to "response"))) {
-                logger.debug { "Building response" }
+                val log = logger.withActiveLogContext()
+                log.debug { "Building response" }
                 delay(10)
-                logger.info(
+                log.info(
                     attrs = { attr("statusCode", 200); attr("durationMs", 70) }
                 ) { "Request complete" }
             }
@@ -384,10 +392,13 @@ fun coroutineTestSinkVerification() {
         val ctx = LogContext(mapOf("testRun" to "coroutine-ctx-test", "env" to "sample"))
 
         withLogContext(ctx) {
+            // Off JVM/Android the context lives only in the coroutine context, so an unbound
+            // logger would not see it. Bind it once; the bound logger keeps it across the delays.
+            val log = logger.withActiveLogContext()
             delay(10)
-            logger.info { "Log inside coroutine context" }
+            log.info { "Log inside coroutine context" }
             delay(10)
-            logger.debug(attrs = { attr("step", 1) }) { "Step completed" }
+            log.debug(attrs = { attr("step", 1) }) { "Step completed" }
         }
 
         // Verify captured events
@@ -400,7 +411,7 @@ fun coroutineTestSinkVerification() {
             println("*      context intact: ${ctxValues["testRun"] == "coroutine-ctx-test"}")
         }
 
-        val allHaveContext = testSink.events.all {
+        val allHaveContext = testSink.events.isNotEmpty() && testSink.events.all {
             it.context.values["testRun"] == "coroutine-ctx-test"
         }
         println("** All ${testSink.events.size} events have correct context: $allHaveContext")

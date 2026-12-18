@@ -296,10 +296,13 @@ suspend fun testSinkSample() {
     val ctx = LogContext(mapOf("testRun" to "terminal-coroutine", "env" to "native"))
 
     withLogContext(ctx) {
+        // Off JVM/Android the context lives only in the coroutine context, so an unbound logger
+        // would not see it. Bind it once; the bound logger keeps it across the delays below.
+        val log = logger.withActiveLogContext()
         delay(5)
-        logger.info { "Log inside coroutine context" }
+        log.info { "Log inside coroutine context" }
         delay(5)
-        logger.debug(attrs = { attr("step", 1) }) { "Step completed" }
+        log.debug(attrs = { attr("step", 1) }) { "Step completed" }
     }
 
     println("* Captured ${testSink.events.size} events:")
@@ -310,7 +313,8 @@ suspend fun testSinkSample() {
         println("*      context intact: ${ctxValues["testRun"] == "terminal-coroutine"}")
     }
 
-    val allCorrect = testSink.events.all { it.context.values["testRun"] == "terminal-coroutine" }
+    val allCorrect = testSink.events.isNotEmpty() &&
+        testSink.events.all { it.context.values["testRun"] == "terminal-coroutine" }
     println("** All events have correct context: $allCorrect")
 
     // Restore logger
