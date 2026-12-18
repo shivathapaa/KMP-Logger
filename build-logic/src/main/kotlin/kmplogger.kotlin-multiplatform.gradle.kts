@@ -35,6 +35,11 @@ kotlin {
     }
 
     jvm {
+        // Without an explicit target, Kotlin emits bytecode for whichever JDK runs the build (21 on CI),
+        // which consumers on an older Java cannot load. Match the Android target instead.
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
         testRuns["test"].executionTask.configure {
             useJUnit()
         }
